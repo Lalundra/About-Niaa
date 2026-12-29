@@ -2,6 +2,7 @@ let currentSession = null;
 let galleryCache = [];
 let musicUrl = '';
 let isPlaying = false;
+let autoplayUnlocked = false;
 let chimeInterval = null;
 let audioCtx = null;
 let toastTimer = null;
@@ -306,6 +307,68 @@ function playChimeNote() {
   osc.stop(audioCtx.currentTime + 1.9);
 }
 
+async function startMusic() {
+  const audioEl = document.getElementById('bgMusic');
+  const label = document.getElementById('musicLabel');
+  if (!audioEl || !label) return false;
+
+  const title = document.getElementById('musicTitleInput')?.value || 'Memutar...';
+
+  if (chimeInterval) {
+    clearInterval(chimeInterval);
+    chimeInterval = null;
+  }
+
+  if (musicUrl) {
+    audioEl.muted = false;
+    try {
+      await audioEl.play();
+      isPlaying = true;
+      label.textContent = title;
+      return true;
+    } catch (_) {
+      // Fallback ke chime kalau diblokir browser
+    }
+  }
+
+  try {
+    playChimeNote();
+    chimeInterval = setInterval(playChimeNote, 2200);
+    isPlaying = true;
+    label.textContent = 'Chime Lembut';
+    return true;
+  } catch (_) {
+    isPlaying = false;
+    return false;
+  }
+}
+
+function stopMusic() {
+  const audioEl = document.getElementById('bgMusic');
+  const label = document.getElementById('musicLabel');
+  isPlaying = false;
+  if (audioEl) audioEl.pause();
+  if (chimeInterval) {
+    clearInterval(chimeInterval);
+    chimeInterval = null;
+  }
+  if (label) label.textContent = 'Putar Musik';
+}
+
+function bindAutoplayOnFirstInteraction() {
+  const handler = async () => {
+    if (autoplayUnlocked || isPlaying) return;
+    const ok = await startMusic();
+    if (ok) {
+      autoplayUnlocked = true;
+      window.removeEventListener('pointerdown', handler);
+      window.removeEventListener('keydown', handler);
+    }
+  };
+  window.addEventListener('pointerdown', handler, { passive: true });
+  window.addEventListener('keydown', handler);
+}
+
 function syncAuthUI(session) {
   currentSession = session;
   document.getElementById('authSection').classList.toggle('hidden', !!session);
@@ -322,30 +385,13 @@ document.getElementById('lightbox')?.addEventListener('click', (e) => {
   if (e.target.id === 'lightbox') e.target.classList.add('hidden');
 });
 
-document.getElementById('musicToggle')?.addEventListener('click', async () => {
-  const audioEl = document.getElementById('bgMusic');
-  const label = document.getElementById('musicLabel');
+document.getElementById('musicToggle')?.addEventListener('click', async (e) => {
+  e.stopPropagation();
+  autoplayUnlocked = true;
   if (!isPlaying) {
-    isPlaying = true;
-    if (musicUrl) {
-      try {
-        await audioEl.play();
-        label.textContent = document.getElementById('musicTitleInput').value || 'Memutar...';
-      } catch (_) {
-        playChimeNote();
-        chimeInterval = setInterval(playChimeNote, 2200);
-        label.textContent = 'Chime Lembut';
-      }
-    } else {
-      playChimeNote();
-      chimeInterval = setInterval(playChimeNote, 2200);
-      label.textContent = 'Chime Lembut';
-    }
+    await startMusic();
   } else {
-    isPlaying = false;
-    audioEl.pause();
-    if (chimeInterval) { clearInterval(chimeInterval); chimeInterval = null; }
-    label.textContent = 'Putar Musik';
+    stopMusic();
   }
 });
 
@@ -513,6 +559,11 @@ drawPetals();
 // Init
 (async () => {
   await loadSettings();
+  const attempted = await startMusic();
+  if (!attempted) {
+    bindAutoplayOnFirstInteraction();
+  }
+
   if (!sb) {
     syncAuthUI(null);
     return;
