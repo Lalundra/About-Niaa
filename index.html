@@ -41,7 +41,6 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body class="font-sans min-h-screen relative overflow-x-hidden selection:bg-roseuxe-200 selection:text-roseuxe-900">
-  <!-- Opening Curtain (Smooth Entry) -->
   <div id="introCurtain" class="fixed inset-0 z-[70] flex flex-col items-center justify-center bg-gradient-to-br from-roseuxe-50 via-roseuxe-100 to-roseuxe-200 transition-all duration-700">
     <div class="text-center px-6">
       <div class="w-16 h-16 mx-auto mb-3 rounded-full bg-white/80 border border-roseuxe-200 shadow-lg flex items-center justify-center text-roseuxe-500 text-2xl animate-pulse">♥</div>
@@ -56,7 +55,6 @@
   <div class="mesh-orb orb-b"></div>
   <canvas id="petalCanvas"></canvas>
 
-  <!-- Toast -->
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 translate-y-3 transition-all duration-300">
     <div class="glass-lux px-4 py-2.5 rounded-full text-xs sm:text-sm font-medium text-roseuxe-900 border border-roseuxe-200">
       <span id="toastText"></span>
@@ -64,7 +62,6 @@
   </div>
 
   <div class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 pb-24">
-    <!-- Header -->
     <header class="sticky top-3 z-30 pt-2">
       <nav class="glass-lux rounded-full px-4 sm:px-6 py-2.5 flex items-center justify-between gap-2">
         <a href="#top" class="font-script text-3xl text-roseuxe-600 leading-none tracking-wide">niaa</a>
@@ -76,7 +73,7 @@
         </div>
 
         <div class="flex items-center gap-2">
-          <button id="musicToggle" class="bg-white/85 hover:bg-white border border-roseuxe-200 px-3.5 py-2 rounded-full text-xs font-medium text-roseuxe-900 flex items-center gap-2 transition active:scale-95">
+          <button id="musicToggle" type="button" class="bg-white/85 hover:bg-white border border-roseuxe-200 px-3.5 py-2 rounded-full text-xs font-medium text-roseuxe-900 flex items-center gap-2 transition active:scale-95">
             <span id="musicWave" class="inline-flex items-end gap-[2px] h-3">
               <i class="w-[2px] h-1.5 bg-roseuxe-500 rounded-full"></i>
               <i class="w-[2px] h-2.5 bg-roseuxe-500 rounded-full"></i>
@@ -84,14 +81,13 @@
             </span>
             <span id="musicLabel" class="max-w-[115px] sm:max-w-[165px] truncate">Putar Musik</span>
           </button>
-          <button id="openAdminBtn" class="bg-roseuxe-500 hover:bg-roseuxe-600 text-white px-3.5 py-2 rounded-full text-xs font-semibold shadow-sm shadow-roseuxe-500/25 transition active:scale-95">
+          <button id="openAdminBtn" type="button" class="bg-roseuxe-500 hover:bg-roseuxe-600 text-white px-3.5 py-2 rounded-full text-xs font-semibold shadow-sm shadow-roseuxe-500/25 transition active:scale-95">
             Edit
           </button>
         </div>
       </nav>
     </header>
 
-    <!-- Hero -->
     <section id="top" class="min-h-[82vh] flex flex-col items-center justify-center text-center py-12 reveal">
       <div class="relative mb-7 float-gentle">
         <div class="w-40 h-40 sm:w-48 sm:h-48 rounded-full p-[3px] relative overflow-hidden shadow-xl shadow-roseuxe-500/20">
@@ -124,7 +120,6 @@
       </div>
     </section>
 
-    <!-- Tentang Niaa -->
     <section id="tentang" class="py-12 reveal">
       <div class="glass-lux rounded-[28px] p-6 sm:p-10">
         <p class="text-[11px] uppercase tracking-[0.28em] font-semibold text-roseuxe-500 mb-2 text-center">Tentang Dia</p>
@@ -152,7 +147,6 @@
       </div>
     </section>
 
-    <!-- Galeri Polaroid -->
     <section id="galeri" class="py-14 reveal">
       <div class="text-center mb-10">
         <p class="text-[11px] uppercase tracking-[0.28em] font-semibold text-roseuxe-500 mb-2">Arsip Kenangan</p>
@@ -165,14 +159,13 @@
       </p>
     </section>
 
-    <!-- Surat Cinta -->
     <section id="surat" class="py-14 reveal">
       <div class="max-w-2xl mx-auto">
         <div id="envelopeBox" class="glass-lux rounded-[28px] p-6 sm:p-10 text-center">
           <p class="text-[11px] uppercase tracking-[0.28em] font-semibold text-roseuxe-500 mb-2">Catatan Khusus</p>
           <h2 id="letterHeading" class="font-serif text-3xl sm:text-4xl font-semibold text-roseuxe-900 mb-5">Surat Kecil Untuk Niaa</h2>
 
-          <button id="toggleLetterBtn" class="bg-gradient-to-r from-roseuxe-500 to-roseuxe-400 text-white px-7 py-3 rounded-full text-sm font-semibold shadow-lg shadow-roseuxe-500/25 hover:brightness-105 transition active:scale-95">
+          <button id="toggleLetterBtn" type="button" class="bg-gradient-to-r from-roseuxe-500 to-roseuxe-400 text-white px-7 py-3 rounded-full text-sm font-semibold shadow-lg shadow-roseuxe-500/25 hover:brightness-105 transition active:scale-95">
             Buka Surat 💌
           </button>
 
@@ -202,10 +195,9 @@
     </footer>
   </div>
 
-  <!-- Lightbox -->
   <div id="lightbox" class="hidden fixed inset-0 z-50 bg-roseuxe-900/75 backdrop-blur-md flex items-center justify-center p-4">
     <div class="relative max-w-xl w-full glass-lux rounded-3xl p-4 sm:p-5">
-      <button id="closeLightbox" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white text-roseuxe-900 font-semibold shadow flex items-center justify-center hover:bg-roseuxe-50">✕</button>
+      <button id="closeLightbox" type="button" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white text-roseuxe-900 font-semibold shadow flex items-center justify-center hover:bg-roseuxe-50">✕</button>
       <img id="lightboxImg" src="" alt="" class="w-full max-h-[72vh] object-contain rounded-2xl bg-roseuxe-50" />
       <div class="pt-3 px-1 flex items-baseline justify-between gap-4">
         <p id="lightboxCaption" class="font-serif text-xl font-semibold text-roseuxe-900"></p>
@@ -216,32 +208,28 @@
 
   <audio id="bgMusic" loop preload="metadata"></audio>
 
-  <!-- Panel Edit / Admin -->
   <div id="adminModal" class="hidden fixed inset-0 z-50 bg-roseuxe-900/45 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 max-h-[90vh] overflow-y-auto shadow-2xl border border-roseuxe-100">
       <div class="flex items-center justify-between mb-4">
         <h3 class="font-serif text-2xl font-semibold text-roseuxe-900">Panel Edit Niaa</h3>
-        <button id="closeAdminBtn" class="text-roseuxe-800/60 hover:text-roseuxe-600 text-xl px-2">✕</button>
+        <button id="closeAdminBtn" type="button" class="text-roseuxe-800/60 hover:text-roseuxe-600 text-xl px-2">✕</button>
       </div>
 
-      <!-- Login -->
       <div id="authSection" class="space-y-3">
         <p class="text-xs text-roseuxe-800/75">Login pakai akun admin Supabase kamu agar perubahan foto, kalimat, dan musik tersinkron ke semua perangkat.</p>
         <input id="adminEmail" type="email" placeholder="Email admin" class="w-full px-4 py-2.5 rounded-xl border border-roseuxe-200 focus:outline-none focus:ring-2 focus:ring-roseuxe-300 text-sm" />
         <input id="adminPassword" type="password" placeholder="Password" class="w-full px-4 py-2.5 rounded-xl border border-roseuxe-200 focus:outline-none focus:ring-2 focus:ring-roseuxe-300 text-sm" />
-        <button id="loginBtn" class="w-full bg-roseuxe-500 text-white py-2.5 rounded-xl text-sm font-semibold hover:bg-roseuxe-600 transition">
+        <button id="loginBtn" type="button" class="w-full bg-roseuxe-500 text-white py-2.5 rounded-xl text-sm font-semibold hover:bg-roseuxe-600 transition">
           Masuk Mode Edit
         </button>
       </div>
 
-      <!-- Editor -->
       <div id="editorSection" class="hidden space-y-6">
         <div class="flex items-center justify-between text-xs bg-roseuxe-50 px-3 py-2 rounded-xl border border-roseuxe-100">
           <span class="text-roseuxe-900 truncate">Login: <strong id="loggedEmail"></strong></span>
-          <button id="logoutBtn" class="text-roseuxe-600 font-semibold ml-2">Keluar</button>
+          <button id="logoutBtn" type="button" class="text-roseuxe-600 font-semibold ml-2">Keluar</button>
         </div>
 
-        <!-- Edit Kalimat -->
         <div class="space-y-2.5 border-b border-roseuxe-100 pb-5">
           <h4 class="font-semibold text-sm text-roseuxe-900">Edit Semua Kalimat</h4>
           <input id="editHeroBadge" type="text" placeholder="Label kecil hero" class="w-full px-3.5 py-2 rounded-xl border border-roseuxe-200 text-xs" />
@@ -263,12 +251,11 @@
           <textarea id="editLetterBody2" rows="2" placeholder="Paragraf 2 surat" class="w-full px-3.5 py-2 rounded-xl border border-roseuxe-200 text-xs"></textarea>
           <input id="editLetterSign" type="text" placeholder="Penutup surat" class="w-full px-3.5 py-1.5 rounded-xl border border-roseuxe-200 text-xs" />
 
-          <button id="saveTextsBtn" class="w-full bg-roseuxe-500 text-white py-2 rounded-xl text-xs font-semibold hover:bg-roseuxe-600 transition">
+          <button id="saveTextsBtn" type="button" class="w-full bg-roseuxe-500 text-white py-2 rounded-xl text-xs font-semibold hover:bg-roseuxe-600 transition">
             Simpan Semua Kalimat
           </button>
         </div>
 
-        <!-- Foto Utama & Surat -->
         <div class="space-y-3 border-b border-roseuxe-100 pb-5">
           <h4 class="font-semibold text-sm text-roseuxe-900">Foto Utama & Surat</h4>
           <div>
@@ -281,28 +268,29 @@
           </div>
         </div>
 
-        <!-- Musik -->
         <div class="space-y-3 border-b border-roseuxe-100 pb-5">
           <h4 class="font-semibold text-sm text-roseuxe-900">Edit Musik Latar</h4>
           <input id="musicTitleInput" type="text" placeholder="Judul lagu (contoh: Lagu Kita)" class="w-full px-3.5 py-2 rounded-xl border border-roseuxe-200 text-sm" />
           <input id="musicFileInput" type="file" accept="audio/*" class="text-xs w-full" />
-          <button id="saveMusicBtn" class="w-full bg-roseuxe-500 text-white py-2 rounded-xl text-xs font-semibold hover:bg-roseuxe-600 transition">
+          <button id="saveMusicBtn" type="button" class="w-full bg-roseuxe-500 text-white py-2 rounded-xl text-xs font-semibold hover:bg-roseuxe-600 transition">
             Simpan / Upload Musik
           </button>
         </div>
 
-        <!-- Tambah Foto -->
         <div class="space-y-3 border-b border-roseuxe-100 pb-5">
-          <h4 class="font-semibold text-sm text-roseuxe-900">+ Tambah Foto ke Galeri</h4>
-          <input id="newPhotoFile" type="file" accept="image/*" class="text-xs w-full" />
-          <input id="newPhotoCaption" type="text" placeholder="Caption manis..." class="w-full px-3.5 py-2 rounded-xl border border-roseuxe-200 text-sm" />
+          <div class="flex items-center justify-between">
+            <h4 class="font-semibold text-sm text-roseuxe-900">+ Tambah Foto ke Galeri</h4>
+            <span class="text-[11px] text-roseuxe-500">Bisa pilih banyak</span>
+          </div>
+          <input id="newPhotoFile" type="file" accept="image/*" multiple class="text-xs w-full" />
+          <div id="newPhotoPreview" class="grid grid-cols-4 gap-2"></div>
+          <input id="newPhotoCaption" type="text" placeholder="Caption manis (dipakai untuk semua jika multi)..." class="w-full px-3.5 py-2 rounded-xl border border-roseuxe-200 text-sm" />
           <input id="newPhotoDate" type="text" placeholder="Tanggal (contoh: Des 2026)" class="w-full px-3.5 py-2 rounded-xl border border-roseuxe-200 text-sm" />
-          <button id="addGalleryBtn" class="w-full bg-roseuxe-500 text-white py-2.5 rounded-xl text-sm font-semibold hover:bg-roseuxe-600 transition">
+          <button id="addGalleryBtn" type="button" class="w-full bg-roseuxe-500 text-white py-2.5 rounded-xl text-sm font-semibold hover:bg-roseuxe-600 transition">
             Upload ke Galeri
           </button>
         </div>
 
-        <!-- Edit Foto Galeri -->
         <div class="space-y-3">
           <div class="flex items-center justify-between">
             <h4 class="font-semibold text-sm text-roseuxe-900">Kelola & Edit Foto Galeri</h4>
