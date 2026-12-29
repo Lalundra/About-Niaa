@@ -44,6 +44,37 @@ function setVal(id, val) {
   if (el && typeof val === 'string') el.value = val;
 }
 
+async function compressImageFile(file, maxWidth = 1400, quality = 0.82) {
+  if (!file.type.startsWith('image/') || file.type === 'image/gif') return file;
+  return new Promise((resolve) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const scale = Math.min(1, maxWidth / img.width);
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      canvas.toBlob(
+        (blob) => {
+          if (!blob) return resolve(file);
+          const nextName = file.name.replace(/\.\w+$/, '.jpg');
+          resolve(new File([blob], nextName, { type: 'image/jpeg' }));
+        },
+        'image/jpeg',
+        quality
+      );
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      resolve(file);
+    };
+    img.src = url;
+  });
+}
+
 async function uploadMedia(bucket, file, folder) {
   if (!sb) throw new Error('Supabase belum siap');
   const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
@@ -278,8 +309,9 @@ async function updateGalleryItem(item, payload) {
   try {
     let nextUrl = item.image_url;
     if (file) {
-      setStatus('Mengunggah foto pengganti...');
-      nextUrl = await uploadMedia('niaa-photos', file, 'gallery');
+      setStatus('Mengompres & mengunggah foto pengganti...');
+      const compressed = await compressImageFile(file);
+      nextUrl = await uploadMedia('niaa-photos', compressed, 'gallery');
     }
     const { error } = await sb.from('niaa_gallery').update({
       image_url: nextUrl,
@@ -402,7 +434,6 @@ function syncAuthUI(session) {
   loadGallery();
 }
 
-// Event Listeners
 document.getElementById('closeLightbox')?.addEventListener('click', () => document.getElementById('lightbox').classList.add('hidden'));
 document.getElementById('lightbox')?.addEventListener('click', (e) => { if (e.target.id === 'lightbox') e.target.classList.add('hidden'); });
 
@@ -474,8 +505,9 @@ document.getElementById('heroFileInput')?.addEventListener('change', async (e) =
   const file = e.target.files[0];
   if (!file) return;
   try {
-    setStatus('Mengunggah foto hero...');
-    const url = await uploadMedia('niaa-photos', file, 'hero');
+    setStatus('Mengompres & mengunggah foto hero...');
+    const compressed = await compressImageFile(file);
+    const url = await uploadMedia('niaa-photos', compressed, 'hero');
     const { error } = await sb.from('niaa_settings').update({ hero_photo_url: url, updated_at: new Date().toISOString() }).eq('id', 1);
     if (error) throw error;
     document.getElementById('heroPhoto').src = url;
@@ -487,8 +519,9 @@ document.getElementById('letterFileInput')?.addEventListener('change', async (e)
   const file = e.target.files[0];
   if (!file) return;
   try {
-    setStatus('Mengunggah foto surat...');
-    const url = await uploadMedia('niaa-photos', file, 'letter');
+    setStatus('Mengompres & mengunggah foto surat...');
+    const compressed = await compressImageFile(file);
+    const url = await uploadMedia('niaa-photos', compressed, 'letter');
     const { error } = await sb.from('niaa_settings').update({ letter_photo_url: url, updated_at: new Date().toISOString() }).eq('id', 1);
     if (error) throw error;
     document.getElementById('letterPhoto').src = url;
@@ -511,24 +544,68 @@ document.getElementById('saveMusicBtn')?.addEventListener('click', async () => {
   } catch (err) { setStatus('Error: ' + err.message); }
 });
 
-document.getElementById('addGalleryBtn')?.addEventListener('click', async () => {
-  const file = document.getElementById('newPhotoFile').files[0];
-  const caption = document.getElementById('newPhotoCaption').value.trim() || 'Momen manis bersama Niaa';
-  const takenDate = document.getElementById('newPhotoDate').value.trim() || '2026';
-  if (!file) return setStatus('Pilih file foto dulu ya.');
-  try {
-    setStatus('Mengunggah ke galeri...');
-    const url = await uploadMedia('niaa-photos', file, 'gallery');
-    const { error } = await sb.from('niaa_gallery').insert([{ image_url: url, caption, taken_date: takenDate, sort_order: 0 }]);
-    if (error) throw error;
-    document.getElementById('newPhotoFile').value = '';
-    document.getElementById('newPhotoCaption').value = '';
-    await loadGallery();
-    setStatus('Foto berhasil ditambahkan!');
-  } catch (err) { setStatus('Error: ' + err.message); }
+document.getElementById('newPhotoFile')?.addEventListener('change', (e) => {
+  const wrap = document.getElementById('newPhotoPreview');
+  if (!wrap) return;
+  wrap.innerHTML = '';
+  const files = Array.from(e.target.files || []);
+  files.slice(0, 8).forEach((file) => {
+    const img = document.createElement('img');
+    img.src = URL.createObjectURL(file);
+    img.alt = file.name;
+    img.className = 'w-full aspect-square object-cover object-top rounded-xl border border-roseuxe-200';
+    img.onload = () => URL.revokeObjectURL(img.src);
+    wrap.appendChild(img);
+  });
 });
 
-// Scroll Progress & Safe Reveal
+document.getElementById('addGalleryBtn')?.addEventListener('click', async (e) => {
+  const input = document.getElementById('newPhotoFile');
+  const files = Array.from(input?.files || []);
+  const captionBase = document.getElementById('newPhotoCaption')?.value.trim() || 'Momen manis bersama Niaa';
+  const takenDate = document.getElementById('newPhotoDate')?.value.trim() || '2026';
+
+  if (files.length === 0) return setStatus('Pilih minimal 1 foto dulu ya.');
+
+  const btn = e.currentTarget;
+  const originalText = btn.textContent;
+  btn.disabled = true;
+
+  try {
+    const maxOrder = galleryCache.reduce(
+      (max, item) => Math.max(max, Number.isFinite(item.sort_order) ? item.sort_order : 0),
+      0
+    );
+
+    const rows = [];
+    for (let i = 0; i < files.length; i++) {
+      setStatus(`Mengompres & mengunggah (${i + 1}/${files.length})...`);
+      const compressed = await compressImageFile(files[i]);
+      const url = await uploadMedia('niaa-photos', compressed, 'gallery');
+      rows.push({
+        image_url: url,
+        caption: files.length > 1 ? `${captionBase} #${i + 1}` : captionBase,
+        taken_date: takenDate,
+        sort_order: maxOrder + i + 1
+      });
+    }
+
+    const { error } = await sb.from('niaa_gallery').insert(rows);
+    if (error) throw error;
+
+    input.value = '';
+    document.getElementById('newPhotoPreview').innerHTML = '';
+    document.getElementById('newPhotoCaption').value = '';
+    await loadGallery();
+    setStatus(`${rows.length} foto berhasil ditambahkan ke galeri!`);
+  } catch (err) {
+    setStatus('Error upload: ' + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = originalText;
+  }
+});
+
 const scrollBar = document.getElementById('scrollBar');
 window.addEventListener('scroll', () => {
   const max = document.documentElement.scrollHeight - window.innerHeight;
@@ -549,7 +626,6 @@ const io = new IntersectionObserver((entries) => {
 revealEls.forEach((el) => io.observe(el));
 setTimeout(() => revealEls.forEach((el) => el.classList.add('visible')), 1800);
 
-// Canvas Kelopak
 const canvas = document.getElementById('petalCanvas');
 const ctx = canvas ? canvas.getContext('2d') : null;
 let w = 0, h = 0, rafId = null, petals = [];
@@ -591,7 +667,6 @@ document.addEventListener('visibilitychange', () => {
 });
 drawPetals();
 
-// Init
 (async () => {
   setTimeout(dismissIntro, 950);
   await loadSettings();
