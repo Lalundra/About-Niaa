@@ -1,0 +1,129 @@
+:root {
+  --ease-lux: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body {
+  background:
+    radial-gradient(900px circle at 12% 10%, rgba(255, 198, 224, 0.65), transparent 55%),
+    radial-gradient(780px circle at 88% 18%, rgba(245, 115, 173, 0.22), transparent 52%),
+    radial-gradient(850px circle at 50% 92%, rgba(255, 223, 236, 0.75), transparent 60%),
+    linear-gradient(180deg, #fff9fb 0%, #ffeef5 52%, #ffe3ef 100%);
+  color: #3f1529;
+  overflow-x: hidden;
+}
+
+.mesh-orb {
+  position: fixed;
+  border-radius: 9999px;
+  filter: blur(80px);
+  pointer-events: none;
+  z-index: 0;
+  will-change: transform;
+}
+
+.orb-a {
+  width: 340px;
+  height: 340px;
+  top: -80px;
+  left: -90px;
+  background: rgba(245, 115, 173, 0.24);
+  animation: driftA 16s var(--ease-lux) infinite alternate;
+}
+
+.orb-b {
+  width: 380px;
+  height: 380px;
+  bottom: -120px;
+  right: -110px;
+  background: rgba(222, 71, 138, 0.16);
+  animation: driftB 20s var(--ease-lux) infinite alternate;
+}
+
+@keyframes driftA {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(65px, 45px) scale(1.12); }
+}
+
+@keyframes driftB {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(-60px, -50px) scale(1.08); }
+}
+
+.glass-lux {
+  background: rgba(255, 255, 255, 0.74);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 18px 45px -18px rgba(184, 45, 108, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.polaroid-lux {
+  background: linear-gradient(180deg, #ffffff 0%, #fff9fc 100%);
+  padding: 12px 12px 18px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 210, 228, 0.85);
+  box-shadow: 0 16px 34px -16px rgba(184, 45, 108, 0.22);
+  transition: transform 0.55s var(--ease-lux), box-shadow 0.55s var(--ease-lux);
+  will-change: transform;
+}
+
+.polaroid-lux:hover {
+  transform: translateY(-8px) rotate(0deg) scale(1.015);
+  box-shadow: 0 28px 50px -18px rgba(184, 45, 108, 0.3);
+}
+
+.reveal {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.85s var(--ease-lux), transform 0.85s var(--ease-lux);
+}
+
+.reveal.will-reveal {
+  opacity: 0;
+  transform: translateY(24px);
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.hero-ring {
+  background: conic-gradient(from 120deg, #de478a, #ffd2e4, #f573ad, #ffeaf2, #de478a);
+  animation: slowSpin 18s linear infinite;
+}
+
+@keyframes slowSpin {
+  to { transform: rotate(360deg); }
+}
+
+.letter-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.75s var(--ease-lux), opacity 0.6s var(--ease-lux);
+}
+
+.envelope-open .letter-panel {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.letter-inner {
+  overflow: hidden;
+}
+
+#scrollBar {
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.12s linear;
+}
+
+#petalCanvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}

@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>niaa — Untuk Kamu yang Paling Spesial</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Dancing+Script:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'serif'],
+            script: ['"Dancing Script"', 'cursive'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            roseuxe: {
+              50: '#fff7fa',
+              100: '#ffeaf2',
+              200: '#ffd2e4',
+              300: '#ffaad0',
+              400: '#f573ad',
+              500: '#de478a',
+              600: '#b82d6c',
+              800: '#672845',
+              900: '#3f1529',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="font-sans min-h-screen relative overflow-x-hidden selection:bg-roseuxe-200 selection:text-roseuxe-900">
+  <div id="scrollBar" class="fixed top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-roseuxe-400 via-roseuxe-500 to-roseuxe-600 z-50"></div>
+
+  <div class="mesh-orb orb-a"></div>
+  <div class="mesh-orb orb-b"></div>
+  <canvas id="petalCanvas"></canvas>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 translate-y-3 transition-all duration-300">
+    <div class="glass-lux px-4 py-2.5 rounded-full text-xs sm:text-sm font-medium text-roseuxe-900 border border-roseuxe-200">
+      <span id="toastText"></span>
+    </div>
+  </div>
+
+  <div class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 pb-24">
+    <!-- Header -->
+    <header class="sticky top-3 z-30 pt-2">
+      <nav class="glass-lux rounded-full px-4 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+        <a href="#top" class="font-script text-3xl text-roseuxe-600 leading-none tracking-wide">niaa</a>
+
+        <div class="hidden md:flex items-center gap-6 text-xs font-medium tracking-wide text-roseuxe-800">
+          <a href="#tentang" class="hover:text-roseuxe-600 transition">Tentang</a>
+          <a href="#galeri" class="hover:text-roseuxe-600 transition">Galeri</a>
+          <a href="#surat" class="hover:text-roseuxe-600 transition">Surat</a>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="musicToggle" class="bg-white/80 hover:bg-white border border-roseuxe-200 px-3.5 py-2 rounded-full text-xs font-medium text-roseuxe-900 flex items-center gap-2 transition active:scale-95">
+            <span class="text-roseuxe-500">♪</span>
+            <span id="musicLabel" class="max-w-[115px] sm:max-w-[165px] truncate">Putar Musik</span>
+          </button>
+          <button id="openAdminBtn" class="bg-roseuxe-500 hover:bg-roseuxe-600 text-white px-3.5 py-2 rounded-full text-xs font-semibold shadow-sm shadow-roseuxe-500/25 transition active:scale-95">
+            Edit
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Hero -->
+    <section id="top" class="min-h-[82vh] flex flex-col items-center justify-center text-center py-12 reveal">
+      <div class="relative mb-7">
+        <div class="w-40 h-40 sm:w-48 sm:h-48 rounded-full p-[3px] relative overflow-hidden shadow-xl shadow-roseuxe-500/20">
+          <div class="hero-ring absolute inset-0"></div>
+          <img
+            id="heroPhoto"
+            src="https://images.unsplash.com/photo-1518199266791-5375a83190b7?auto=format&fit=crop&w=600&q=80"
+            alt="Foto Niaa"
+            class="relative z-10 w-full h-full rounded-full object-cover object-top bg-roseuxe-100 border-2 border-white"
+          />
+        </div>
+        <span class="z-20 absolute -bottom-2 right-1 bg-white text-roseuxe-600 text-[11px] font-semibold px-3 py-1 rounded-full shadow-md border border-roseuxe-100">
+          ♥ selalu favorit
+        </span>
+      </div>
+
+      <p class="uppercase tracking-[0.32em] text-[11px] font-semibold text-roseuxe-500 mb-2">Edisi Spesial Untuk</p>
+      <h1 class="font-script text-6xl sm:text-7xl md:text-8xl text-roseuxe-600 leading-none mb-4">niaa</h1>
+      <p class="font-serif italic text-xl sm:text-2xl text-roseuxe-800 max-w-xl leading-relaxed mb-8">
+        Di antara ribuan hari yang biasa, kamu selalu jadi alasan paling tenang dan paling indah untuk dirayakan.
+      </p>
+
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <a href="#galeri" class="bg-gradient-to-r from-roseuxe-500 to-roseuxe-400 text-white px-6 py-3 rounded-full text-sm font-semibold shadow-lg shadow-roseuxe-500/25 hover:brightness-105 transition active:scale-95">
+          Jelajahi Galeri
+        </a>
+        <a href="#surat" class="glass-lux px-6 py-3 rounded-full text-sm font-semibold text-roseuxe-900 hover:bg-white/90 transition active:scale-95">
+          Buka Surat Cinta
+        </a>
+      </div>
+    </section>
+
+    <!-- Tentang Niaa -->
+    <section id="tentang" class="py-12 reveal">
+      <div class="glass-lux rounded-[28px] p-6 sm:p-10">
+        <p class="text-[11px] uppercase tracking-[0.28em] font-semibold text-roseuxe-500 mb-2 text-center">Tentang Dia</p>
+        <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-center text-roseuxe-900 mb-8">
+          Detail Kecil yang Membuatmu Tak Tergantikan
+        </h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+          <div class="bg-white/80 rounded-2xl p-5 border border-roseuxe-100 transition duration-500 hover:-translate-y-1 hover:shadow-md">
+            <div class="w-10 h-10 rounded-xl bg-roseuxe-100 text-roseuxe-600 flex items-center justify-center text-lg mb-3">✿</div>
+            <h3 class="font-serif text-2xl font-semibold text-roseuxe-900 mb-1.5">Senyummu</h3>
+            <p class="text-sm text-roseuxe-800/85 leading-relaxed">Selalu punya cara halus untuk menenangkan hari yang paling ramai sekalipun.</p>
+          </div>
+          <div class="bg-white/80 rounded-2xl p-5 border border-roseuxe-100 transition duration-500 hover:-translate-y-1 hover:shadow-md">
+            <div class="w-10 h-10 rounded-xl bg-roseuxe-100 text-roseuxe-600 flex items-center justify-center text-lg mb-3">✦</div>
+            <h3 class="font-serif text-2xl font-semibold text-roseuxe-900 mb-1.5">Caramu Bercerita</h3>
+            <p class="text-sm text-roseuxe-800/85 leading-relaxed">Hangat, jujur, dan selalu bikin obrolan sederhana terasa seperti rumah.</p>
+          </div>
+          <div class="bg-white/80 rounded-2xl p-5 border border-roseuxe-100 transition duration-500 hover:-translate-y-1 hover:shadow-md">
+            <div class="w-10 h-10 rounded-xl bg-roseuxe-100 text-roseuxe-600 flex items-center justify-center text-lg mb-3">♡</div>
+            <h3 class="font-serif text-2xl font-semibold text-roseuxe-900 mb-1.5">Kehadiranmu</h3>
+            <p class="text-sm text-roseuxe-800/85 leading-relaxed">Pengingat paling nyata bahwa hal terbaik sering datang tanpa perlu banyak drama.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Galeri Polaroid -->
+    <section id="galeri" class="py-14 reveal">
+      <div class="text-center mb-10">
+        <p class="text-[11px] uppercase tracking-[0.28em] font-semibold text-roseuxe-500 mb-2">Arsip Kenangan</p>
+        <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-roseuxe-900">Galeri Polaroid Niaa</h2>
+      </div>
+
+      <div id="galleryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7"></div>
+      <p id="galleryEmpty" class="hidden text-center text-sm text-roseuxe-800/75 mt-6">
+        Belum ada foto di galeri. Klik <strong>Edit</strong> di pojok kanan atas untuk mulai mengunggah momen kalian.
+      </p>
+    </section>
+
+    <!-- Surat Cinta -->
+    <section id="surat" class="py-14 reveal">
+      <div class="max-w-2xl mx-auto">
+        <div id="envelopeBox" class="glass-lux rounded-[28px] p-6 sm:p-10 text-center">
+          <p class="text-[11px] uppercase tracking-[0.28em] font-semibold text-roseuxe-500 mb-2">Catatan Khusus</p>
+          <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-roseuxe-900 mb-5">Surat Kecil Untuk Niaa</h2>
+
+          <button id="toggleLetterBtn" class="bg-gradient-to-r from-roseuxe-500 to-roseuxe-400 text-white px-7 py-3 rounded-full text-sm font-semibold shadow-lg shadow-roseuxe-500/25 hover:brightness-105 transition active:scale-95">
+            Buka Surat 💌
+          </button>
+
+          <div class="letter-panel">
+            <div class="letter-inner">
+              <div class="mt-7 text-left bg-white/85 rounded-2xl p-5 sm:p-7 border border-roseuxe-100">
+                <div id="letterPhotoWrap" class="hidden mb-5">
+                  <img id="letterPhoto" src="" alt="Foto di dalam surat" class="w-full max-h-64 object-cover object-top rounded-xl shadow-sm" />
+                </div>
+                <p class="font-script text-3xl text-roseuxe-600 mb-3">Hai, Niaa...</p>
+                <p class="text-sm sm:text-base text-roseuxe-800 leading-relaxed mb-3">
+                  Terima kasih sudah hadir dan jadi bagian paling hangat di hari-hariku. Aku mungkin nggak selalu sempurna dalam merangkai kata, tapi perasaanku ke kamu selalu jelas.
+                </p>
+                <p class="text-sm sm:text-base text-roseuxe-800 leading-relaxed mb-4">
+                  Semoga halaman kecil ini bisa jadi tempat pulang setiap kali kamu butuh diingatkan bahwa ada seseorang yang selalu mendoakan dan menyayangimu.
+                </p>
+                <p class="font-serif italic text-lg text-roseuxe-600 text-right">— selalu untukmu ♥</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="text-center text-xs text-roseuxe-800/70 pt-8">
+      Dirangkai dengan penuh sayang untuk <span class="font-script text-xl text-roseuxe-600">niaa</span>
+    </footer>
+  </div>
+
+  <!-- Lightbox -->
+  <div id="lightbox" class="hidden fixed inset-0 z-50 bg-roseuxe-900/75 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="relative max-w-xl w-full glass-lux rounded-3xl p-4 sm:p-5">
+      <button id="closeLightbox" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white text-roseuxe-900 font-semibold shadow flex items-center justify-center hover:bg-roseuxe-50">✕</button>
+      <img id="lightboxImg" src="" alt="" class="w-full max-h-[72vh] object-contain rounded-2xl bg-roseuxe-50" />
+      <div class="pt-3 px-1 flex items-baseline justify-between gap-4">
+        <p id="lightboxCaption" class="font-serif text-xl font-semibold text-roseuxe-900"></p>
+        <span id="lightboxDate" class="text-xs text-roseuxe-500 shrink-0"></span>
+      </div>
+    </div>
+  </div>
+
+  <audio id="bgMusic" loop preload="metadata"></audio>
+
+  <!-- Panel Edit / Admin -->
+  <div id="adminModal" class="hidden fixed inset-0 z-50 bg-roseuxe-900/45 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 max-h-[90vh] overflow-y-auto shadow-2xl border border-roseuxe-100">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-serif text-2xl font-semibold text-roseuxe-900">Panel Edit Niaa</h3>
+        <button id="closeAdminBtn" class="text-roseuxe-800/60 hover:text-roseuxe-600 text-xl px-2">✕</button>
+      </div>
+
+      <!-- Login -->
+      <div id="authSection" class="space-y-3">
+        <p class="text-xs text-roseuxe-800/75">Login pakai akun admin Supabase kamu agar perubahan foto dan musik tersinkron ke semua perangkat.</p>
+        <input id="adminEmail" type="email" placeholder="Email admin" class="w-full px-4 py-2.5 rounded-xl border border-roseuxe-200 focus:outline-none focus:ring-2 focus:ring-roseuxe-300 text-sm" />
+        <input id="adminPassword" type="password" placeholder="Password" class="w-full px-4 py-2.5 rounded-xl border border-roseuxe-200 focus:outline-none focus:ring-2 focus:ring-roseuxe-300 text-sm" />
+        <button id="loginBtn" class="w-full bg-roseuxe-500 text-white py-2.5 rounded-xl text-sm font-semibold hover:bg-roseuxe-600 transition">
+          Masuk Mode Edit
+        </button>
+      </div>
+
+      <!-- Editor -->
+      <div id="editorSection" class="hidden space-y-6">
+        <div class="flex items-center justify-between text-xs bg-roseuxe-50 px-3 py-2 rounded-xl border border-roseuxe-100">
+          <span class="text-roseuxe-900 truncate">Login: <strong id="loggedEmail"></strong></span>
+          <button id="logoutBtn" class="text-roseuxe-600 font-semibold ml-2">Keluar</button>
+        </div>
+
+        <div class="space-y-3 border-b border-roseuxe-100 pb-5">
+          <h4 class="font-semibold text-sm text-roseuxe-900">Foto Utama & Surat</h4>
+          <div>
+            <label class="block text-xs text-roseuxe-800/80 mb-1">Ganti Foto Hero</label>
+            <input id="heroFileInput" type="file" accept="image/*" class="text-xs w-full" />
+          </div>
+          <div>
+            <label class="block text-xs text-roseuxe-800/80 mb-1">Ganti Foto di Dalam Surat</label>
+            <input id="letterFileInput" type="file" accept="image/*" class="text-xs w-full" />
+          </div>
+        </div>
+
+        <div class="space-y-3 border-b border-roseuxe-100 pb-5">
+          <h4 class="font-semibold text-sm text-roseuxe-900">Edit Musik Latar</h4>
+          <input id="musicTitleInput" type="text" placeholder="Judul lagu (contoh: Lagu Kita)" class="w-full px-3.5 py-2 rounded-xl border border-roseuxe-200 text-sm" />
+          <input id="musicFileInput" type="file" accept="audio/*" class="text-xs w-full" />
+          <button id="saveMusicBtn" class="w-full bg-roseuxe-500 text-white py-2 rounded-xl text-xs font-semibold hover:bg-roseuxe-600 transition">
+            Simpan / Upload Musik
+          </button>
+        </div>
+
+        <div class="space-y-3 border-b border-roseuxe-100 pb-5">
+          <h4 class="font-semibold text-sm text-roseuxe-900">+ Tambah Foto ke Galeri</h4>
+          <input id="newPhotoFile" type="file" accept="image/*" class="text-xs w-full" />
+          <input id="newPhotoCaption" type="text" placeholder="Caption manis..." class="w-full px-3.5 py-2 rounded-xl border border-roseuxe-200 text-sm" />
+          <input id="newPhotoDate" type="text" placeholder="Tanggal (contoh: Des 2026)" class="w-full px-3.5 py-2 rounded-xl border border-roseuxe-200 text-sm" />
+          <button id="addGalleryBtn" class="w-full bg-roseuxe-500 text-white py-2.5 rounded-xl text-sm font-semibold hover:bg-roseuxe-600 transition">
+            Upload ke Galeri
+          </button>
+        </div>
+
+        <!-- Edit Foto yang Sudah Di-upload -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="font-semibold text-sm text-roseuxe-900">Kelola & Edit Foto Galeri</h4>
+            <span id="manageCount" class="text-[11px] text-roseuxe-500">0 foto</span>
+          </div>
+          <div id="manageGalleryList" class="space-y-2.5 max-h-72 overflow-y-auto pr-1"></div>
+        </div>
+
+        <p id="editorStatus" class="text-xs text-center text-roseuxe-600 min-h-[16px]"></p>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
