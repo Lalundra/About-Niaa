@@ -41,6 +41,15 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body class="font-sans min-h-screen relative overflow-x-hidden selection:bg-roseuxe-200 selection:text-roseuxe-900">
+  <!-- Opening Curtain (Smooth Entry) -->
+  <div id="introCurtain" class="fixed inset-0 z-[70] flex flex-col items-center justify-center bg-gradient-to-br from-roseuxe-50 via-roseuxe-100 to-roseuxe-200 transition-all duration-700">
+    <div class="text-center px-6">
+      <div class="w-16 h-16 mx-auto mb-3 rounded-full bg-white/80 border border-roseuxe-200 shadow-lg flex items-center justify-center text-roseuxe-500 text-2xl animate-pulse">♥</div>
+      <p class="font-script text-5xl text-roseuxe-600 intro-pop">niaa</p>
+      <p class="text-[11px] uppercase tracking-[0.3em] text-roseuxe-500 mt-2">Menyiapkan kenangan...</p>
+    </div>
+  </div>
+
   <div id="scrollBar" class="fixed top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-roseuxe-400 via-roseuxe-500 to-roseuxe-600 z-50"></div>
 
   <div class="mesh-orb orb-a"></div>
@@ -67,8 +76,12 @@
         </div>
 
         <div class="flex items-center gap-2">
-          <button id="musicToggle" class="bg-white/80 hover:bg-white border border-roseuxe-200 px-3.5 py-2 rounded-full text-xs font-medium text-roseuxe-900 flex items-center gap-2 transition active:scale-95">
-            <span class="text-roseuxe-500">♪</span>
+          <button id="musicToggle" class="bg-white/85 hover:bg-white border border-roseuxe-200 px-3.5 py-2 rounded-full text-xs font-medium text-roseuxe-900 flex items-center gap-2 transition active:scale-95">
+            <span id="musicWave" class="inline-flex items-end gap-[2px] h-3">
+              <i class="w-[2px] h-1.5 bg-roseuxe-500 rounded-full"></i>
+              <i class="w-[2px] h-2.5 bg-roseuxe-500 rounded-full"></i>
+              <i class="w-[2px] h-1 bg-roseuxe-500 rounded-full"></i>
+            </span>
             <span id="musicLabel" class="max-w-[115px] sm:max-w-[165px] truncate">Putar Musik</span>
           </button>
           <button id="openAdminBtn" class="bg-roseuxe-500 hover:bg-roseuxe-600 text-white px-3.5 py-2 rounded-full text-xs font-semibold shadow-sm shadow-roseuxe-500/25 transition active:scale-95">
@@ -80,7 +93,7 @@
 
     <!-- Hero -->
     <section id="top" class="min-h-[82vh] flex flex-col items-center justify-center text-center py-12 reveal">
-      <div class="relative mb-7">
+      <div class="relative mb-7 float-gentle">
         <div class="w-40 h-40 sm:w-48 sm:h-48 rounded-full p-[3px] relative overflow-hidden shadow-xl shadow-roseuxe-500/20">
           <div class="hero-ring absolute inset-0"></div>
           <img
@@ -95,9 +108,9 @@
         </span>
       </div>
 
-      <p class="uppercase tracking-[0.32em] text-[11px] font-semibold text-roseuxe-500 mb-2">Edisi Spesial Untuk</p>
-      <h1 class="font-script text-6xl sm:text-7xl md:text-8xl text-roseuxe-600 leading-none mb-4">niaa</h1>
-      <p class="font-serif italic text-xl sm:text-2xl text-roseuxe-800 max-w-xl leading-relaxed mb-8">
+      <p id="heroBadge" class="uppercase tracking-[0.32em] text-[11px] font-semibold text-roseuxe-500 mb-2">Edisi Spesial Untuk</p>
+      <h1 id="heroTitle" class="font-script text-6xl sm:text-7xl md:text-8xl text-roseuxe-600 leading-none mb-4">niaa</h1>
+      <p id="heroQuote" class="font-serif italic text-xl sm:text-2xl text-roseuxe-800 max-w-xl leading-relaxed mb-8">
         Di antara ribuan hari yang biasa, kamu selalu jadi alasan paling tenang dan paling indah untuk dirayakan.
       </p>
 
@@ -120,20 +133,20 @@
         </h2>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
-          <div class="bg-white/80 rounded-2xl p-5 border border-roseuxe-100 transition duration-500 hover:-translate-y-1 hover:shadow-md">
+          <div class="bg-white/80 rounded-2xl p-5 border border-roseuxe-100 transition duration-500 hover:-translate-y-1.5 hover:shadow-lg">
             <div class="w-10 h-10 rounded-xl bg-roseuxe-100 text-roseuxe-600 flex items-center justify-center text-lg mb-3">✿</div>
-            <h3 class="font-serif text-2xl font-semibold text-roseuxe-900 mb-1.5">Senyummu</h3>
-            <p class="text-sm text-roseuxe-800/85 leading-relaxed">Selalu punya cara halus untuk menenangkan hari yang paling ramai sekalipun.</p>
+            <h3 id="about1Title" class="font-serif text-2xl font-semibold text-roseuxe-900 mb-1.5">Senyummu</h3>
+            <p id="about1Desc" class="text-sm text-roseuxe-800/85 leading-relaxed">Selalu punya cara halus untuk menenangkan hari yang paling ramai sekalipun.</p>
           </div>
-          <div class="bg-white/80 rounded-2xl p-5 border border-roseuxe-100 transition duration-500 hover:-translate-y-1 hover:shadow-md">
+          <div class="bg-white/80 rounded-2xl p-5 border border-roseuxe-100 transition duration-500 hover:-translate-y-1.5 hover:shadow-lg">
             <div class="w-10 h-10 rounded-xl bg-roseuxe-100 text-roseuxe-600 flex items-center justify-center text-lg mb-3">✦</div>
-            <h3 class="font-serif text-2xl font-semibold text-roseuxe-900 mb-1.5">Caramu Bercerita</h3>
-            <p class="text-sm text-roseuxe-800/85 leading-relaxed">Hangat, jujur, dan selalu bikin obrolan sederhana terasa seperti rumah.</p>
+            <h3 id="about2Title" class="font-serif text-2xl font-semibold text-roseuxe-900 mb-1.5">Caramu Bercerita</h3>
+            <p id="about2Desc" class="text-sm text-roseuxe-800/85 leading-relaxed">Hangat, jujur, dan selalu bikin obrolan sederhana terasa seperti rumah.</p>
           </div>
-          <div class="bg-white/80 rounded-2xl p-5 border border-roseuxe-100 transition duration-500 hover:-translate-y-1 hover:shadow-md">
+          <div class="bg-white/80 rounded-2xl p-5 border border-roseuxe-100 transition duration-500 hover:-translate-y-1.5 hover:shadow-lg">
             <div class="w-10 h-10 rounded-xl bg-roseuxe-100 text-roseuxe-600 flex items-center justify-center text-lg mb-3">♡</div>
-            <h3 class="font-serif text-2xl font-semibold text-roseuxe-900 mb-1.5">Kehadiranmu</h3>
-            <p class="text-sm text-roseuxe-800/85 leading-relaxed">Pengingat paling nyata bahwa hal terbaik sering datang tanpa perlu banyak drama.</p>
+            <h3 id="about3Title" class="font-serif text-2xl font-semibold text-roseuxe-900 mb-1.5">Kehadiranmu</h3>
+            <p id="about3Desc" class="text-sm text-roseuxe-800/85 leading-relaxed">Pengingat paling nyata bahwa hal terbaik sering datang tanpa perlu banyak drama.</p>
           </div>
         </div>
       </div>
@@ -157,7 +170,7 @@
       <div class="max-w-2xl mx-auto">
         <div id="envelopeBox" class="glass-lux rounded-[28px] p-6 sm:p-10 text-center">
           <p class="text-[11px] uppercase tracking-[0.28em] font-semibold text-roseuxe-500 mb-2">Catatan Khusus</p>
-          <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-roseuxe-900 mb-5">Surat Kecil Untuk Niaa</h2>
+          <h2 id="letterHeading" class="font-serif text-3xl sm:text-4xl font-semibold text-roseuxe-900 mb-5">Surat Kecil Untuk Niaa</h2>
 
           <button id="toggleLetterBtn" class="bg-gradient-to-r from-roseuxe-500 to-roseuxe-400 text-white px-7 py-3 rounded-full text-sm font-semibold shadow-lg shadow-roseuxe-500/25 hover:brightness-105 transition active:scale-95">
             Buka Surat 💌
@@ -169,14 +182,14 @@
                 <div id="letterPhotoWrap" class="hidden mb-5">
                   <img id="letterPhoto" src="" alt="Foto di dalam surat" class="w-full max-h-64 object-cover object-top rounded-xl shadow-sm" />
                 </div>
-                <p class="font-script text-3xl text-roseuxe-600 mb-3">Hai, Niaa...</p>
-                <p class="text-sm sm:text-base text-roseuxe-800 leading-relaxed mb-3">
+                <p id="letterGreeting" class="font-script text-3xl text-roseuxe-600 mb-3">Hai, Niaa...</p>
+                <p id="letterBody1" class="text-sm sm:text-base text-roseuxe-800 leading-relaxed mb-3">
                   Terima kasih sudah hadir dan jadi bagian paling hangat di hari-hariku. Aku mungkin nggak selalu sempurna dalam merangkai kata, tapi perasaanku ke kamu selalu jelas.
                 </p>
-                <p class="text-sm sm:text-base text-roseuxe-800 leading-relaxed mb-4">
+                <p id="letterBody2" class="text-sm sm:text-base text-roseuxe-800 leading-relaxed mb-4">
                   Semoga halaman kecil ini bisa jadi tempat pulang setiap kali kamu butuh diingatkan bahwa ada seseorang yang selalu mendoakan dan menyayangimu.
                 </p>
-                <p class="font-serif italic text-lg text-roseuxe-600 text-right">— selalu untukmu ♥</p>
+                <p id="letterSign" class="font-serif italic text-lg text-roseuxe-600 text-right">— selalu untukmu ♥</p>
               </div>
             </div>
           </div>
@@ -213,7 +226,7 @@
 
       <!-- Login -->
       <div id="authSection" class="space-y-3">
-        <p class="text-xs text-roseuxe-800/75">Login pakai akun admin Supabase kamu agar perubahan foto dan musik tersinkron ke semua perangkat.</p>
+        <p class="text-xs text-roseuxe-800/75">Login pakai akun admin Supabase kamu agar perubahan foto, kalimat, dan musik tersinkron ke semua perangkat.</p>
         <input id="adminEmail" type="email" placeholder="Email admin" class="w-full px-4 py-2.5 rounded-xl border border-roseuxe-200 focus:outline-none focus:ring-2 focus:ring-roseuxe-300 text-sm" />
         <input id="adminPassword" type="password" placeholder="Password" class="w-full px-4 py-2.5 rounded-xl border border-roseuxe-200 focus:outline-none focus:ring-2 focus:ring-roseuxe-300 text-sm" />
         <button id="loginBtn" class="w-full bg-roseuxe-500 text-white py-2.5 rounded-xl text-sm font-semibold hover:bg-roseuxe-600 transition">
@@ -228,6 +241,34 @@
           <button id="logoutBtn" class="text-roseuxe-600 font-semibold ml-2">Keluar</button>
         </div>
 
+        <!-- Edit Kalimat -->
+        <div class="space-y-2.5 border-b border-roseuxe-100 pb-5">
+          <h4 class="font-semibold text-sm text-roseuxe-900">Edit Semua Kalimat</h4>
+          <input id="editHeroBadge" type="text" placeholder="Label kecil hero" class="w-full px-3.5 py-2 rounded-xl border border-roseuxe-200 text-xs" />
+          <input id="editHeroTitle" type="text" placeholder="Judul utama (niaa)" class="w-full px-3.5 py-2 rounded-xl border border-roseuxe-200 text-xs" />
+          <textarea id="editHeroQuote" rows="2" placeholder="Quote pembuka" class="w-full px-3.5 py-2 rounded-xl border border-roseuxe-200 text-xs"></textarea>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input id="editAbout1Title" type="text" placeholder="Kartu 1 judul" class="px-3 py-1.5 rounded-xl border border-roseuxe-200 text-xs" />
+            <input id="editAbout2Title" type="text" placeholder="Kartu 2 judul" class="px-3 py-1.5 rounded-xl border border-roseuxe-200 text-xs" />
+            <input id="editAbout3Title" type="text" placeholder="Kartu 3 judul" class="px-3 py-1.5 rounded-xl border border-roseuxe-200 text-xs" />
+          </div>
+          <input id="editAbout1Desc" type="text" placeholder="Kartu 1 deskripsi" class="w-full px-3.5 py-1.5 rounded-xl border border-roseuxe-200 text-xs" />
+          <input id="editAbout2Desc" type="text" placeholder="Kartu 2 deskripsi" class="w-full px-3.5 py-1.5 rounded-xl border border-roseuxe-200 text-xs" />
+          <input id="editAbout3Desc" type="text" placeholder="Kartu 3 deskripsi" class="w-full px-3.5 py-1.5 rounded-xl border border-roseuxe-200 text-xs" />
+
+          <input id="editLetterHeading" type="text" placeholder="Judul surat" class="w-full px-3.5 py-1.5 rounded-xl border border-roseuxe-200 text-xs" />
+          <input id="editLetterGreeting" type="text" placeholder="Sapaan surat" class="w-full px-3.5 py-1.5 rounded-xl border border-roseuxe-200 text-xs" />
+          <textarea id="editLetterBody1" rows="2" placeholder="Paragraf 1 surat" class="w-full px-3.5 py-2 rounded-xl border border-roseuxe-200 text-xs"></textarea>
+          <textarea id="editLetterBody2" rows="2" placeholder="Paragraf 2 surat" class="w-full px-3.5 py-2 rounded-xl border border-roseuxe-200 text-xs"></textarea>
+          <input id="editLetterSign" type="text" placeholder="Penutup surat" class="w-full px-3.5 py-1.5 rounded-xl border border-roseuxe-200 text-xs" />
+
+          <button id="saveTextsBtn" class="w-full bg-roseuxe-500 text-white py-2 rounded-xl text-xs font-semibold hover:bg-roseuxe-600 transition">
+            Simpan Semua Kalimat
+          </button>
+        </div>
+
+        <!-- Foto Utama & Surat -->
         <div class="space-y-3 border-b border-roseuxe-100 pb-5">
           <h4 class="font-semibold text-sm text-roseuxe-900">Foto Utama & Surat</h4>
           <div>
@@ -240,6 +281,7 @@
           </div>
         </div>
 
+        <!-- Musik -->
         <div class="space-y-3 border-b border-roseuxe-100 pb-5">
           <h4 class="font-semibold text-sm text-roseuxe-900">Edit Musik Latar</h4>
           <input id="musicTitleInput" type="text" placeholder="Judul lagu (contoh: Lagu Kita)" class="w-full px-3.5 py-2 rounded-xl border border-roseuxe-200 text-sm" />
@@ -249,6 +291,7 @@
           </button>
         </div>
 
+        <!-- Tambah Foto -->
         <div class="space-y-3 border-b border-roseuxe-100 pb-5">
           <h4 class="font-semibold text-sm text-roseuxe-900">+ Tambah Foto ke Galeri</h4>
           <input id="newPhotoFile" type="file" accept="image/*" class="text-xs w-full" />
@@ -259,7 +302,7 @@
           </button>
         </div>
 
-        <!-- Edit Foto yang Sudah Di-upload -->
+        <!-- Edit Foto Galeri -->
         <div class="space-y-3">
           <div class="flex items-center justify-between">
             <h4 class="font-semibold text-sm text-roseuxe-900">Kelola & Edit Foto Galeri</h4>
