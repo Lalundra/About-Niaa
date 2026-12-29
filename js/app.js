@@ -7,6 +7,13 @@ let chimeInterval = null;
 let audioCtx = null;
 let toastTimer = null;
 
+function dismissIntro() {
+  const curtain = document.getElementById('introCurtain');
+  if (!curtain || curtain.classList.contains('is-done')) return;
+  curtain.classList.add('is-done');
+  setTimeout(() => curtain.remove(), 750);
+}
+
 function showToast(msg) {
   const el = document.getElementById('toast');
   const txt = document.getElementById('toastText');
@@ -27,6 +34,16 @@ function setStatus(msg) {
   if (msg) showToast(msg);
 }
 
+function setText(id, val) {
+  const el = document.getElementById(id);
+  if (el && typeof val === 'string' && val.trim() !== '') el.textContent = val;
+}
+
+function setVal(id, val) {
+  const el = document.getElementById(id);
+  if (el && typeof val === 'string') el.value = val;
+}
+
 async function uploadMedia(bucket, file, folder) {
   if (!sb) throw new Error('Supabase belum siap');
   const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
@@ -40,27 +57,58 @@ async function uploadMedia(bucket, file, folder) {
   return data.publicUrl;
 }
 
+function applySettingsToUI(data) {
+  if (!data) return;
+  if (data.hero_photo_url) document.getElementById('heroPhoto').src = data.hero_photo_url;
+  if (data.letter_photo_url) {
+    document.getElementById('letterPhoto').src = data.letter_photo_url;
+    document.getElementById('letterPhotoWrap').classList.remove('hidden');
+  }
+  if (data.music_url) {
+    musicUrl = data.music_url;
+    document.getElementById('bgMusic').src = musicUrl;
+  }
+
+  setText('heroBadge', data.hero_badge);
+  setText('heroTitle', data.hero_title);
+  setText('heroQuote', data.hero_quote);
+  setText('about1Title', data.about_1_title);
+  setText('about1Desc', data.about_1_desc);
+  setText('about2Title', data.about_2_title);
+  setText('about2Desc', data.about_2_desc);
+  setText('about3Title', data.about_3_title);
+  setText('about3Desc', data.about_3_desc);
+  setText('letterHeading', data.letter_heading);
+  setText('letterGreeting', data.letter_greeting);
+  setText('letterBody1', data.letter_body_1);
+  setText('letterBody2', data.letter_body_2);
+  setText('letterSign', data.letter_sign);
+
+  setVal('editHeroBadge', data.hero_badge || 'Edisi Spesial Untuk');
+  setVal('editHeroTitle', data.hero_title || 'niaa');
+  setVal('editHeroQuote', data.hero_quote || '');
+  setVal('editAbout1Title', data.about_1_title || 'Senyummu');
+  setVal('editAbout1Desc', data.about_1_desc || '');
+  setVal('editAbout2Title', data.about_2_title || 'Caramu Bercerita');
+  setVal('editAbout2Desc', data.about_2_desc || '');
+  setVal('editAbout3Title', data.about_3_title || 'Kehadiranmu');
+  setVal('editAbout3Desc', data.about_3_desc || '');
+  setVal('editLetterHeading', data.letter_heading || 'Surat Kecil Untuk Niaa');
+  setVal('editLetterGreeting', data.letter_greeting || 'Hai, Niaa...');
+  setVal('editLetterBody1', data.letter_body_1 || '');
+  setVal('editLetterBody2', data.letter_body_2 || '');
+  setVal('editLetterSign', data.letter_sign || '— selalu untukmu ♥');
+  setVal('musicTitleInput', data.music_title || '');
+
+  const title = data.music_title || 'Memutar...';
+  document.getElementById('musicLabel').textContent = isPlaying ? title : 'Putar Musik';
+}
+
 async function loadSettings() {
   if (!sb) return;
   try {
     const { data, error } = await sb.from('niaa_settings').select('*').eq('id', 1).single();
-    if (error || !data) return;
-
-    if (data.hero_photo_url) {
-      document.getElementById('heroPhoto').src = data.hero_photo_url;
-    }
-    if (data.letter_photo_url) {
-      document.getElementById('letterPhoto').src = data.letter_photo_url;
-      document.getElementById('letterPhotoWrap').classList.remove('hidden');
-    }
-    if (data.music_url) {
-      musicUrl = data.music_url;
-      document.getElementById('bgMusic').src = musicUrl;
-    }
-
-    const title = data.music_title || 'Putar Musik';
-    document.getElementById('musicLabel').textContent = isPlaying ? title : 'Putar Musik';
-    document.getElementById('musicTitleInput').value = data.music_title || '';
+    if (!error && data) applySettingsToUI(data);
   } catch (e) {
     console.warn('loadSettings:', e);
   }
@@ -77,9 +125,7 @@ function renderManageGalleryList() {
   if (!currentSession || galleryCache.length === 0) {
     const note = document.createElement('p');
     note.className = 'text-xs text-roseuxe-800/70';
-    note.textContent = currentSession
-      ? 'Belum ada foto untuk diedit.'
-      : 'Login dulu untuk mengedit foto.';
+    note.textContent = currentSession ? 'Belum ada foto untuk diedit.' : 'Login dulu untuk mengedit foto.';
     list.appendChild(note);
     return;
   }
@@ -107,7 +153,6 @@ function renderManageGalleryList() {
     fileInput.type = 'file';
     fileInput.accept = 'image/*';
     fileInput.className = 'text-[11px] w-full';
-
     fileWrap.append(fileLabel, fileInput);
     top.append(thumb, fileWrap);
 
@@ -123,7 +168,7 @@ function renderManageGalleryList() {
     const dateInput = document.createElement('input');
     dateInput.type = 'text';
     dateInput.value = item.taken_date || '';
-    dateInput.placeholder = 'Tanggal (mis. Des 2026)';
+    dateInput.placeholder = 'Tanggal';
     dateInput.className = 'px-3 py-1.5 rounded-xl border border-roseuxe-200 bg-white text-xs';
 
     const orderInput = document.createElement('input');
@@ -131,7 +176,6 @@ function renderManageGalleryList() {
     orderInput.value = Number.isFinite(item.sort_order) ? item.sort_order : 0;
     orderInput.placeholder = 'Urutan';
     orderInput.className = 'px-3 py-1.5 rounded-xl border border-roseuxe-200 bg-white text-xs';
-
     metaGrid.append(dateInput, orderInput);
 
     const actions = document.createElement('div');
@@ -215,19 +259,6 @@ async function loadGallery() {
       dt.textContent = item.taken_date || '';
 
       article.append(wrap, cap, dt);
-
-      if (currentSession) {
-        const del = document.createElement('button');
-        del.type = 'button';
-        del.className = 'mt-2 text-xs font-medium text-roseuxe-600 hover:underline';
-        del.textContent = 'Hapus foto';
-        del.addEventListener('click', (ev) => {
-          ev.stopPropagation();
-          deleteGalleryItem(item.id);
-        });
-        article.appendChild(del);
-      }
-
       grid.appendChild(article);
     });
 
@@ -250,21 +281,15 @@ async function updateGalleryItem(item, payload) {
       setStatus('Mengunggah foto pengganti...');
       nextUrl = await uploadMedia('niaa-photos', file, 'gallery');
     }
-
-    const { error } = await sb
-      .from('niaa_gallery')
-      .update({
-        image_url: nextUrl,
-        caption: caption || 'Momen manis bersama Niaa',
-        taken_date: takenDate || '2026',
-        sort_order: sortOrder
-      })
-      .eq('id', item.id);
-
+    const { error } = await sb.from('niaa_gallery').update({
+      image_url: nextUrl,
+      caption: caption || 'Momen manis bersama Niaa',
+      taken_date: takenDate || '2026',
+      sort_order: sortOrder
+    }).eq('id', item.id);
     if (error) throw error;
-
     await loadGallery();
-    setStatus('Foto & detail galeri berhasil diperbarui!');
+    setStatus('Foto & detail galeri diperbarui!');
   } catch (err) {
     setStatus('Error update: ' + err.message);
   } finally {
@@ -307,17 +332,17 @@ function playChimeNote() {
   osc.stop(audioCtx.currentTime + 1.9);
 }
 
+function syncMusicWave() {
+  document.getElementById('musicWave')?.classList.toggle('is-playing', isPlaying);
+}
+
 async function startMusic() {
   const audioEl = document.getElementById('bgMusic');
   const label = document.getElementById('musicLabel');
   if (!audioEl || !label) return false;
 
   const title = document.getElementById('musicTitleInput')?.value || 'Memutar...';
-
-  if (chimeInterval) {
-    clearInterval(chimeInterval);
-    chimeInterval = null;
-  }
+  if (chimeInterval) { clearInterval(chimeInterval); chimeInterval = null; }
 
   if (musicUrl) {
     audioEl.muted = false;
@@ -325,10 +350,9 @@ async function startMusic() {
       await audioEl.play();
       isPlaying = true;
       label.textContent = title;
+      syncMusicWave();
       return true;
-    } catch (_) {
-      // Fallback ke chime kalau diblokir browser
-    }
+    } catch (_) {}
   }
 
   try {
@@ -336,23 +360,24 @@ async function startMusic() {
     chimeInterval = setInterval(playChimeNote, 2200);
     isPlaying = true;
     label.textContent = 'Chime Lembut';
+    syncMusicWave();
     return true;
   } catch (_) {
     isPlaying = false;
+    syncMusicWave();
     return false;
   }
 }
 
 function stopMusic() {
+  autoplayUnlocked = true;
   const audioEl = document.getElementById('bgMusic');
   const label = document.getElementById('musicLabel');
   isPlaying = false;
   if (audioEl) audioEl.pause();
-  if (chimeInterval) {
-    clearInterval(chimeInterval);
-    chimeInterval = null;
-  }
+  if (chimeInterval) { clearInterval(chimeInterval); chimeInterval = null; }
   if (label) label.textContent = 'Putar Musik';
+  syncMusicWave();
 }
 
 function bindAutoplayOnFirstInteraction() {
@@ -378,21 +403,14 @@ function syncAuthUI(session) {
 }
 
 // Event Listeners
-document.getElementById('closeLightbox')?.addEventListener('click', () => {
-  document.getElementById('lightbox').classList.add('hidden');
-});
-document.getElementById('lightbox')?.addEventListener('click', (e) => {
-  if (e.target.id === 'lightbox') e.target.classList.add('hidden');
-});
+document.getElementById('closeLightbox')?.addEventListener('click', () => document.getElementById('lightbox').classList.add('hidden'));
+document.getElementById('lightbox')?.addEventListener('click', (e) => { if (e.target.id === 'lightbox') e.target.classList.add('hidden'); });
 
 document.getElementById('musicToggle')?.addEventListener('click', async (e) => {
   e.stopPropagation();
   autoplayUnlocked = true;
-  if (!isPlaying) {
-    await startMusic();
-  } else {
-    stopMusic();
-  }
+  if (!isPlaying) await startMusic();
+  else stopMusic();
 });
 
 document.getElementById('toggleLetterBtn')?.addEventListener('click', (e) => {
@@ -422,6 +440,36 @@ document.getElementById('logoutBtn')?.addEventListener('click', async () => {
   showToast('Keluar dari Mode Edit');
 });
 
+document.getElementById('saveTextsBtn')?.addEventListener('click', async () => {
+  if (!sb) return;
+  try {
+    setStatus('Menyimpan kalimat...');
+    const payload = {
+      hero_badge: document.getElementById('editHeroBadge').value.trim(),
+      hero_title: document.getElementById('editHeroTitle').value.trim(),
+      hero_quote: document.getElementById('editHeroQuote').value.trim(),
+      about_1_title: document.getElementById('editAbout1Title').value.trim(),
+      about_1_desc: document.getElementById('editAbout1Desc').value.trim(),
+      about_2_title: document.getElementById('editAbout2Title').value.trim(),
+      about_2_desc: document.getElementById('editAbout2Desc').value.trim(),
+      about_3_title: document.getElementById('editAbout3Title').value.trim(),
+      about_3_desc: document.getElementById('editAbout3Desc').value.trim(),
+      letter_heading: document.getElementById('editLetterHeading').value.trim(),
+      letter_greeting: document.getElementById('editLetterGreeting').value.trim(),
+      letter_body_1: document.getElementById('editLetterBody1').value.trim(),
+      letter_body_2: document.getElementById('editLetterBody2').value.trim(),
+      letter_sign: document.getElementById('editLetterSign').value.trim(),
+      updated_at: new Date().toISOString()
+    };
+    const { error } = await sb.from('niaa_settings').update(payload).eq('id', 1);
+    if (error) throw error;
+    applySettingsToUI(payload);
+    setStatus('Semua kalimat tersinkron!');
+  } catch (err) {
+    setStatus('Error simpan teks: ' + err.message);
+  }
+});
+
 document.getElementById('heroFileInput')?.addEventListener('change', async (e) => {
   const file = e.target.files[0];
   if (!file) return;
@@ -432,9 +480,7 @@ document.getElementById('heroFileInput')?.addEventListener('change', async (e) =
     if (error) throw error;
     document.getElementById('heroPhoto').src = url;
     setStatus('Foto hero tersinkron!');
-  } catch (err) {
-    setStatus('Error: ' + err.message);
-  }
+  } catch (err) { setStatus('Error: ' + err.message); }
 });
 
 document.getElementById('letterFileInput')?.addEventListener('change', async (e) => {
@@ -448,9 +494,7 @@ document.getElementById('letterFileInput')?.addEventListener('change', async (e)
     document.getElementById('letterPhoto').src = url;
     document.getElementById('letterPhotoWrap').classList.remove('hidden');
     setStatus('Foto surat tersinkron!');
-  } catch (err) {
-    setStatus('Error: ' + err.message);
-  }
+  } catch (err) { setStatus('Error: ' + err.message); }
 });
 
 document.getElementById('saveMusicBtn')?.addEventListener('click', async () => {
@@ -464,9 +508,7 @@ document.getElementById('saveMusicBtn')?.addEventListener('click', async () => {
     if (error) throw error;
     await loadSettings();
     setStatus('Musik tersinkron!');
-  } catch (err) {
-    setStatus('Error: ' + err.message);
-  }
+  } catch (err) { setStatus('Error: ' + err.message); }
 });
 
 document.getElementById('addGalleryBtn')?.addEventListener('click', async () => {
@@ -477,23 +519,16 @@ document.getElementById('addGalleryBtn')?.addEventListener('click', async () => 
   try {
     setStatus('Mengunggah ke galeri...');
     const url = await uploadMedia('niaa-photos', file, 'gallery');
-    const { error } = await sb.from('niaa_gallery').insert([{
-      image_url: url,
-      caption,
-      taken_date: takenDate,
-      sort_order: 0
-    }]);
+    const { error } = await sb.from('niaa_gallery').insert([{ image_url: url, caption, taken_date: takenDate, sort_order: 0 }]);
     if (error) throw error;
     document.getElementById('newPhotoFile').value = '';
     document.getElementById('newPhotoCaption').value = '';
     await loadGallery();
     setStatus('Foto berhasil ditambahkan!');
-  } catch (err) {
-    setStatus('Error: ' + err.message);
-  }
+  } catch (err) { setStatus('Error: ' + err.message); }
 });
 
-// Scroll progress bar
+// Scroll Progress & Safe Reveal
 const scrollBar = document.getElementById('scrollBar');
 window.addEventListener('scroll', () => {
   const max = document.documentElement.scrollHeight - window.innerHeight;
@@ -501,7 +536,20 @@ window.addEventListener('scroll', () => {
   if (scrollBar) scrollBar.style.transform = 'scaleX(' + Math.min(Math.max(pct, 0), 1) + ')';
 }, { passive: true });
 
-// Canvas kelopak pink lembut
+const revealEls = Array.from(document.querySelectorAll('.reveal'));
+revealEls.forEach((el) => el.classList.add('will-reveal'));
+const io = new IntersectionObserver((entries) => {
+  entries.forEach((en) => {
+    if (en.isIntersecting) {
+      en.target.classList.add('visible');
+      io.unobserve(en.target);
+    }
+  });
+}, { threshold: 0.08 });
+revealEls.forEach((el) => io.observe(el));
+setTimeout(() => revealEls.forEach((el) => el.classList.add('visible')), 1800);
+
+// Canvas Kelopak
 const canvas = document.getElementById('petalCanvas');
 const ctx = canvas ? canvas.getContext('2d') : null;
 let w = 0, h = 0, rafId = null, petals = [];
@@ -509,22 +557,15 @@ let w = 0, h = 0, rafId = null, petals = [];
 function resize() {
   if (!canvas || !ctx) return;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  w = window.innerWidth;
-  h = window.innerHeight;
-  canvas.width = w * dpr;
-  canvas.height = h * dpr;
-  canvas.style.width = w + 'px';
-  canvas.style.height = h + 'px';
+  w = window.innerWidth; h = window.innerHeight;
+  canvas.width = w * dpr; canvas.height = h * dpr;
+  canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   if (petals.length === 0) {
     petals = Array.from({ length: 18 }, () => ({
-      x: Math.random() * w,
-      y: Math.random() * h,
-      r: 3.5 + Math.random() * 4,
-      vy: 0.4 + Math.random() * 0.65,
-      vx: -0.3 + Math.random() * 0.6,
-      angle: Math.random() * Math.PI * 2,
-      opacity: 0.18 + Math.random() * 0.22
+      x: Math.random() * w, y: Math.random() * h, r: 3.5 + Math.random() * 4,
+      vy: 0.4 + Math.random() * 0.65, vx: -0.3 + Math.random() * 0.6,
+      angle: Math.random() * Math.PI * 2, opacity: 0.18 + Math.random() * 0.22
     }));
   }
 }
@@ -535,17 +576,11 @@ function drawPetals() {
   if (!ctx) return;
   ctx.clearRect(0, 0, w, h);
   for (const p of petals) {
-    p.y += p.vy;
-    p.x += p.vx + Math.sin(p.angle) * 0.25;
-    p.angle += 0.012;
+    p.y += p.vy; p.x += p.vx + Math.sin(p.angle) * 0.25; p.angle += 0.012;
     if (p.y > h + 12) { p.y = -12; p.x = Math.random() * w; }
-    ctx.save();
-    ctx.translate(p.x, p.y);
-    ctx.rotate(p.angle);
+    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.angle);
     ctx.fillStyle = 'rgba(222, 71, 138, ' + p.opacity + ')';
-    ctx.beginPath();
-    ctx.ellipse(0, 0, p.r, p.r * 0.58, 0, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.beginPath(); ctx.ellipse(0, 0, p.r, p.r * 0.58, 0, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   }
   rafId = requestAnimationFrame(drawPetals);
@@ -558,16 +593,15 @@ drawPetals();
 
 // Init
 (async () => {
+  setTimeout(dismissIntro, 950);
   await loadSettings();
-  const attempted = await startMusic();
-  if (!attempted) {
-    bindAutoplayOnFirstInteraction();
-  }
+  dismissIntro();
 
-  if (!sb) {
-    syncAuthUI(null);
-    return;
-  }
+  const attempted = await startMusic();
+  if (!attempted) bindAutoplayOnFirstInteraction();
+
+  if (!sb) return syncAuthUI(null);
+  sb.auth.onAuthStateChange((_event, session) => syncAuthUI(session));
   const { data } = await sb.auth.getSession();
   syncAuthUI(data.session);
 })();
